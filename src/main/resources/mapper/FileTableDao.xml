@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.starless.filemanagerbackend.dao.FileTableDao">
+
+    <resultMap type="com.starless.filemanagerbackend.entity.FileTable" id="FileTableMap">
+        <result property="fileId" column="file_id" jdbcType="INTEGER"/>
+        <result property="fileName" column="file_name" jdbcType="VARCHAR"/>
+        <result property="fileType" column="file_type" jdbcType="VARCHAR"/>
+        <result property="userId" column="user_id" jdbcType="INTEGER"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="fileDescribe" column="file_describe" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="delFlag" column="del_flag" jdbcType="INTEGER"/>
+        <result property="isPublic" column="is_public" jdbcType="INTEGER"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    <insert id="addFile">
+        INSERT INTO file_table (file_name, file_type, user_id, file_path, file_describe, is_public)
+        VALUES (#{fileName}, #{filetype}, #{userid}, #{file_path}, #{describe}, #{is_public});
+    </insert>
+    <update id="editFile">
+        update file_table set
+        file_name=#{fileName},
+        file_describe=#{describe},
+        update_time=NOW()
+        where file_id=#{fileId}
+    </update>
+
+    <select id="getFileList" resultType="com.starless.filemanagerbackend.entity.vo.FileTableVo">
+        select file_id,file_name,file_type,u.nick_name,file_path,file_describe,f.create_time,f.update_time from file_table as f
+        JOIN sys_user AS u
+        ON f.user_id = u.id
+        where f.del_flag=0 and f.is_public=1 and f.user_id=#{userId}
+        <if test="search != null &amp; search != ''">
+            and file_name like concat('%', #{search}, '%')
+        </if>
+        <if test="searchType != null &amp; searchType != ''">
+            and file_type = #{searchType}
+        </if>
+        ORDER BY file_id DESC
+
+
+    </select>
+    <select id="getFileListAll" resultType="com.starless.filemanagerbackend.entity.vo.FileTableVo">
+        select file_id,file_name,file_type,u.nick_name,file_path,file_describe,f.create_time,f.update_time from file_table as f
+        JOIN sys_user AS u
+        ON f.user_id = u.id
+        where f.del_flag=0 and f.is_public=1
+        <if test="search != null &amp; search != ''">
+            and file_name like concat('%', #{search}, '%')
+        </if>
+        <if test="searchType != null &amp; searchType != ''">
+            and file_type = #{searchType}
+        </if>
+        ORDER BY file_id DESC
+    </select>
+
+
+</mapper>
+

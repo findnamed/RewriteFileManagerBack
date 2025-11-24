@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.starless.filemanagerbackend.dao.SysUserDao">
+
+    <resultMap type="com.starless.filemanagerbackend.entity.SysUser" id="SysUserMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+        <result property="nickName" column="nick_name" jdbcType="VARCHAR"/>
+        <result property="password" column="password" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="email" column="email" jdbcType="VARCHAR"/>
+        <result property="phonenumber" column="phonenumber" jdbcType="VARCHAR"/>
+        <result property="sex" column="sex" jdbcType="VARCHAR"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="userType" column="user_type" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="delFlag" column="del_flag" jdbcType="INTEGER"/>
+    </resultMap>
+    <insert id="register">
+        INSERT INTO sys_user (nick_name, password, email,create_time,update_time,avatar) VALUES (#{nickname}, #{password}, #{email},NOW(),NOW(),'avatar.jpg')
+    </insert>
+    <insert id="oauth2GithubRegister" useGeneratedKeys="true" keyProperty="user.id">
+        INSERT INTO sys_user (user_name, nick_name,create_time,update_time,avatar) VALUES (#{user.userName}, #{user.userName},NOW(),NOW(),#{user.avatar})
+    </insert>
+    <update id="updateAvatarById">
+        UPDATE sys_user SET avatar = #{avatar}, update_time = NOW() WHERE id = #{userId} and del_flag = 0;
+    </update>
+    <update id="updateUserDataById">
+        UPDATE sys_user SET
+        <if test="nickname != null and nickname != ''">
+            nick_name = #{nickname},
+        </if>
+        <if test="email != null and email != ''">
+            email = #{email},
+        </if>
+        <if test="phonenumber != null and phonenumber != ''">
+            phonenumber = #{phonenumber} ,
+        </if>
+        <if test="sex != null">
+            sex=#{sex},
+        </if>
+        update_time = NOW() WHERE id = #{userId} and del_flag = 0;
+
+    </update>
+    <update id="resetPassword">
+        UPDATE sys_user SET password = #{password}, update_time = NOW() WHERE email = #{email} and del_flag = 0;
+    </update>
+    <select id="getAvatarById" resultType="java.lang.String" parameterType="java.lang.Long">
+        SELECT avatar FROM sys_user WHERE id = #{userId} and del_flag = 0;
+    </select>
+    <select id="isUserNameExist" resultType="com.starless.filemanagerbackend.entity.SysUser"
+            parameterType="java.lang.String">
+        SELECT * FROM sys_user WHERE user_name = #{userName} and del_flag = 0;
+    </select>
+
+
+</mapper>
+
